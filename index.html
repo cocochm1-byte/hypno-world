@@ -2,525 +2,467 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>HYPNO WORLD</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#17151d;
+ font-family:monospace;overflow:hidden;
 }
-
-body {
-  margin: 0;
-  background: #151915;
-  font-family: monospace;
-  overflow: hidden;
+#game{
+ width:100vw;height:100dvh;max-width:480px;
+ margin:auto;position:relative;overflow:hidden;
+ background:#273b38;
 }
-
-#game {
-  width: 100vw;
-  height: 100dvh;
-  max-width: 430px;
-  margin: auto;
-  position: relative;
-  overflow: hidden;
-  background: #648b5d;
+canvas{
+ width:100%;height:100%;display:block;
+ image-rendering:pixelated;
 }
-
-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  image-rendering: pixelated;
+#header{
+ position:absolute;top:12px;left:12px;right:12px;
+ height:65px;background:#211d27ed;
+ border:2px solid #c9a982;border-radius:12px;
+ display:flex;align-items:center;padding:8px 12px;
+ gap:12px;color:white;z-index:5;
 }
-
-#header {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  height: 62px;
-  background: #191d19ee;
-  border: 2px solid #c7b88d;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  padding: 8px;
-  gap: 12px;
-  color: white;
-  z-index: 5;
+#logo{
+ width:44px;height:44px;object-fit:contain;
+ background:#fff;border-radius:50%;
 }
-
-#logo {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  background: white;
-  border-radius: 50%;
+#title{font-size:15px;letter-spacing:2px}
+#subtitle{font-size:10px;color:#e5b9c7;margin-top:5px}
+#mapname{
+ position:absolute;top:88px;left:50%;
+ transform:translateX(-50%);
+ background:#211d27e8;color:#ffe3d0;
+ border:1px solid #d2ad91;
+ border-radius:20px;padding:8px 16px;
+ font-size:12px;white-space:nowrap;z-index:5;
 }
-
-#title {
-  font-size: 15px;
-  letter-spacing: 2px;
+#joystick{
+ position:absolute;bottom:32px;left:24px;
+ width:112px;height:112px;border-radius:50%;
+ background:#201b2780;border:2px solid #ead6c080;
+ z-index:6;touch-action:none;
 }
-
-#subtitle {
-  font-size: 10px;
-  color: #d7c69c;
-  margin-top: 5px;
+#stick{
+ position:absolute;width:44px;height:44px;
+ left:32px;top:32px;border-radius:50%;
+ background:#e8c9b6;border:3px solid #866b68;
 }
-
-#mapname {
-  position: absolute;
-  top: 86px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #222d22e8;
-  border: 1px solid #c7b88d;
-  color: #fff0ca;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 12px;
-  white-space: nowrap;
-  z-index: 5;
+#action{
+ position:absolute;bottom:48px;right:24px;
+ width:76px;height:76px;border-radius:50%;
+ background:#e3b8a0;border:4px solid #86675e;
+ color:#35232a;font-weight:bold;z-index:6;
 }
-
-#joystick {
-  position: absolute;
-  bottom: 35px;
-  left: 25px;
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: #222a2380;
-  border: 2px solid #e6d6a880;
-  z-index: 5;
-  touch-action: none;
+#toast{
+ position:absolute;top:155px;left:50%;
+ transform:translateX(-50%);
+ background:#211d27ed;color:white;
+ padding:12px 16px;border-radius:10px;
+ font-size:11px;display:none;z-index:8;
+ white-space:nowrap;
 }
-
-#stick {
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  background: #e7d6a8;
-  border: 3px solid #85764d;
-  border-radius: 50%;
-  left: 32px;
-  top: 32px;
-}
-
-#action {
-  position: absolute;
-  bottom: 55px;
-  right: 25px;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: #d7bd82;
-  border: 4px solid #75613d;
-  color: #30291e;
-  font-weight: bold;
-  z-index: 5;
-}
-
-#toast {
-  position: absolute;
-  top: 160px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #191d19ed;
-  color: white;
-  padding: 13px;
-  border-radius: 10px;
-  font-size: 12px;
-  display: none;
-  z-index: 6;
-  white-space: nowrap;
+#hint{
+ position:absolute;bottom:155px;left:50%;
+ transform:translateX(-50%);
+ background:#211d27e8;color:#ffe6d5;
+ padding:9px 13px;border-radius:9px;
+ font-size:10px;display:none;z-index:5;
+ white-space:nowrap;
 }
 </style>
 </head>
 
 <body>
-
 <div id="game">
 
-<canvas id="world" width="360" height="640"></canvas>
+<canvas id="world" width="480" height="854"></canvas>
 
 <div id="header">
-  <img id="logo" src="logo.png" alt="HYPNO WORLD">
-  <div>
-    <div id="title">HYPNO WORLD</div>
-    <div id="subtitle">버섯단의 세계</div>
-  </div>
+ <img id="logo" src="logo.png" alt="HYPNO">
+ <div>
+  <div id="title">HYPNO WORLD</div>
+  <div id="subtitle">버섯단의 작은 세계 🍄</div>
+ </div>
 </div>
 
 <div id="mapname">🍄 버섯단 광장</div>
-
+<div id="hint">가까이 다가가서 입장 버튼을 눌러보세요!</div>
 <div id="toast"></div>
 
-<div id="joystick">
-  <div id="stick"></div>
-</div>
-
+<div id="joystick"><div id="stick"></div></div>
 <button id="action">입장</button>
 
 </div>
 
 <script>
+const canvas=document.getElementById("world");
+const ctx=canvas.getContext("2d");
 
-const canvas = document.getElementById("world");
-const ctx = canvas.getContext("2d");
+const W=960,H=1850;
 
-const W = 900;
-const H = 1300;
-
-const player = {
-  x: 450,
-  y: 760,
-  speed: 2.8
+const player={
+ x:480,y:980,speed:2.8
 };
 
-let keys = {};
-let joyX = 0;
-let joyY = 0;
-let nearby = null;
+let keys={};
+let joyX=0,joyY=0;
+let nearby=null;
 
-const buildings = [
-
-{
-  x:350, y:150, w:200, h:140,
-  name:"HYPNOSIS THERAPY",
-  sub:"LIVE HOUSE",
-  color:"#70475e"
-},
-
-{
-  x:100, y:450, w:190, h:135,
-  name:"HYPNO FITNESS",
-  sub:"CLUB",
-  color:"#466b5c"
-},
-
-{
-  x:610, y:450, w:190, h:135,
-  name:"JFLOW",
-  sub:"DJ STUDIO",
-  color:"#514c78"
-},
-
-{
-  x:100, y:970, w:190, h:135,
-  name:"버섯단",
-  sub:"GOODS SHOP",
-  color:"#a35b50"
-},
-
-{
-  x:610, y:970, w:190, h:135,
-  name:"깜둥이",
-  sub:"PLAYGROUND",
-  color:"#98794e"
-}
-
+const buildings=[
+ {x:90,y:190,w:300,h:190,name:"HYPNOSIS THERAPY",sub:"LIVE HOUSE",color:"#69445d",roof:"#a65f77"},
+ {x:570,y:190,w:300,h:190,name:"HYPNO FITNESS",sub:"TRAINING CLUB",color:"#426a62",roof:"#65918a"},
+ {x:90,y:1100,w:300,h:190,name:"JFLOW",sub:"DJ STUDIO",color:"#48466f",roof:"#7771a4"},
+ {x:570,y:1100,w:300,h:190,name:"버섯단",sub:"GOODS SHOP",color:"#87524d",roof:"#c17c76"},
+ {x:90,y:1500,w:300,h:190,name:"MUSHROOM",sub:"CAFE",color:"#805b49",roof:"#b98a70"},
+ {x:570,y:1500,w:300,h:190,name:"깜둥이",sub:"PLAYGROUND",color:"#596d4a",roof:"#8da66b"}
 ];
 
-function rect(x,y,w,h,color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x,y,w,h);
+function box(x,y,w,h,c){
+ ctx.fillStyle=c;
+ ctx.fillRect(x,y,w,h);
 }
 
-function label(text,x,y,size,color) {
-  ctx.font = `bold ${size}px monospace`;
-  ctx.textAlign = "center";
-  ctx.fillStyle = color;
-  ctx.fillText(text,x,y);
+function label(t,x,y,size,color){
+ ctx.font="bold "+size+"px monospace";
+ ctx.textAlign="center";
+ ctx.fillStyle=color;
+ ctx.fillText(t,x,y);
 }
 
-function grass() {
+function ground(){
+ box(0,0,W,H,"#304a40");
 
-  rect(0,0,W,H,"#668b5c");
-
-  for(let y=0;y<H;y+=32) {
-    for(let x=0;x<W;x+=32) {
-      if((x+y)%64===0) {
-        rect(x+8,y+8,3,3,"#86a66d");
-      }
-    }
+ for(let y=0;y<H;y+=32){
+  for(let x=0;x<W;x+=32){
+   if((x*7+y*3)%11===0)
+    box(x+8,y+8,4,4,"#47634e");
+   if((x+y)%13===0)
+    box(x+22,y+19,3,3,"#59715a");
   }
+ }
 
-  // 마을 산책길
-  rect(390,100,110,1100,"#bca77d");
-  rect(100,700,700,105,"#bca77d");
+ // 돌길
+ box(420,0,120,H,"#998b83");
+ box(0,810,W,120,"#998b83");
+ box(245,340,470,70,"#998b83");
+ box(245,1290,470,70,"#998b83");
 
-  rect(300,260,100,440,"#bca77d");
-  rect(500,260,100,440,"#bca77d");
+ // 돌길 장식
+ for(let y=0;y<H;y+=38){
+  box(430,y,5,20,"#c5b3a1");
+  box(505,y,5,20,"#c5b3a1");
+ }
+ for(let x=0;x<W;x+=42){
+  box(x,820,20,4,"#c5b3a1");
+  box(x,915,20,4,"#c5b3a1");
+ }
 }
 
-function tree(x,y) {
+function cherryTree(x,y){
+ // 나무 그림자
+ box(x-23,y+20,48,10,"#243c32");
 
-  rect(x-10,y,20,30,"#77503b");
+ // 줄기
+ box(x-8,y-5,17,48,"#68483c");
+ box(x-25,y+8,12,10,"#68483c");
 
-  rect(x-24,y-35,48,38,"#315c3d");
-  rect(x-17,y-48,34,22,"#47794b");
-  rect(x-8,y-56,16,13,"#78a265");
+ // 벚꽃 덩어리
+ box(x-38,y-45,76,42,"#a94f78");
+ box(x-30,y-62,60,30,"#d17a9c");
+ box(x-18,y-77,38,22,"#e6a5b8");
+ box(x-45,y-30,18,18,"#e7a2b8");
+ box(x+27,y-34,18,18,"#f1b7c6");
 
+ // 꽃 포인트
+ box(x-22,y-52,9,8,"#ffd4d9");
+ box(x+8,y-67,9,8,"#ffd4d9");
+ box(x+30,y-20,8,8,"#ffd4d9");
 }
 
-function building(b) {
+function lantern(x,y){
+ box(x-3,y,6,42,"#51413e");
+ box(x-11,y-14,22,18,"#44313b");
+ box(x-7,y-11,14,12,"#f8bd91");
+ box(x-3,y-18,6,5,"#e9d1a3");
 
-  let x=b.x;
-  let y=b.y;
-  let w=b.w;
-  let h=b.h;
-
-  // 그림자
-  rect(x+8,y+12,w,h,"#40543b");
-
-  // 벽
-  rect(x,y+35,w,h-35,"#e2d1a8");
-  rect(x+8,y+43,w-16,h-50,b.color);
-
-  // 지붕
-  rect(x-8,y+22,w+16,25,"#302d35");
-  rect(x+5,y+5,w-10,20,b.color);
-
-  // 창문
-  for(let i=0;i<3;i++) {
-    rect(x+20+i*60,y+60,32,30,"#9fc8c3");
-    rect(x+33+i*60,y+60,5,30,"#e8d8ac");
-  }
-
-  // 입구
-  rect(x+w/2-19,y+h-42,38,42,"#493c37");
-
-  // 간판
-  rect(x+10,y+43,w-20,25,"#292c27");
-
-  label(b.name,x+w/2,y+54,10,"#fff1cb");
-  label(b.sub,x+w/2,y+64,7,"#d7c49c");
+ // 빛
+ ctx.fillStyle="rgba(255,190,140,.14)";
+ ctx.beginPath();
+ ctx.arc(x,y-7,40,0,Math.PI*2);
+ ctx.fill();
 }
 
-function fountain() {
+function building(b){
+ const {x,y,w,h}=b;
 
-  let x=450;
-  let y=750;
+ // 그림자
+ box(x+13,y+18,w,h,"#1f332e");
 
-  rect(x-48,y-32,96,64,"#819b91");
-  rect(x-39,y-24,78,48,"#65a5a8");
-  rect(x-28,y-15,56,30,"#a4d4d1");
+ // 벽
+ box(x,y+52,w,h-52,"#d3b99f");
+ box(x+10,y+62,w-20,h-70,b.color);
 
-  rect(x-4,y-39,8,17,"#d9eee0");
+ // 지붕
+ box(x-12,y+30,w+24,30,"#332c3a");
+ box(x+4,y+10,w-8,24,b.roof);
+ box(x+22,y-2,w-44,14,"#e2b9a9");
 
-  label("🍄",x,y+8,20,"#fff");
+ // 지붕 장식
+ box(x+25,y+34,w-50,5,"#e8c9ae");
+ box(x+35,y+22,12,8,"#f1d0bc");
 
+ // 창문
+ for(let i=0;i<3;i++){
+  const wx=x+35+i*105;
+  box(wx,y+88,62,52,"#342f43");
+  box(wx+5,y+93,52,42,"#a4c3ba");
+  box(wx+29,y+93,5,42,"#e9d3b1");
+  box(wx+5,y+112,52,4,"#e9d3b1");
+  box(wx+9,y+98,8,7,"#f8d2ad");
+ }
+
+ // 문
+ box(x+w/2-29,y+h-57,58,57,"#302b36");
+ box(x+w/2-21,y+h-51,42,51,"#a67b68");
+ box(x+w/2+12,y+h-26,5,5,"#f5d6a0");
+
+ // 간판
+ box(x+20,y+52,w-40,31,"#252431");
+ label(b.name,x+w/2,y+65,15,"#f9dfc5");
+ label(b.sub,x+w/2,y+78,9,"#e5b6bf");
+
+ // 화분
+ box(x+16,y+h-12,27,18,"#89574c");
+ box(x+20,y+h-29,19,19,"#64835d");
+ box(x+w-43,y+h-12,27,18,"#89574c");
+ box(x+w-39,y+h-29,19,19,"#64835d");
 }
 
-function character(x,y,color,name,isPlayer=false) {
+function fountain(time){
+ const x=480,y=855;
 
-  // 그림자
-  rect(x-10,y+15,20,5,"#344c38");
+ // 바닥
+ box(x-115,y-70,230,140,"#7d777c");
+ box(x-100,y-58,200,116,"#c3aaa0");
 
-  // 몸
-  rect(x-8,y-1,16,18,color);
+ // 물
+ box(x-84,y-44,168,88,"#548e96");
+ box(x-72,y-34,144,68,"#83b5b5");
 
-  // 얼굴
-  rect(x-8,y-16,16,15,"#e8c49f");
+ // 물결
+ box(x-55,y-15,30,4,"#b3dddd");
+ box(x+24,y+12,34,4,"#b3dddd");
 
-  // 머리
-  rect(x-10,y-20,20,8,"#282322");
+ // 분수 기둥
+ box(x-24,y-58,48,25,"#dfc5a9");
+ box(x-15,y-79,30,23,"#aa887f");
+ box(x-7,y-96,14,20,"#e6c9ad");
 
-  // 눈
-  rect(x-4,y-10,2,2,"#282322");
-  rect(x+3,y-10,2,2,"#282322");
+ // 버섯 장식
+ box(x-23,y-116,46,15,"#a44e70");
+ box(x-15,y-127,30,13,"#e7a1b8");
+ box(x-5,y-112,10,17,"#f1d9c2");
 
-  // 다리
-  rect(x-7,y+16,5,6,"#40342e");
-  rect(x+3,y+16,5,6,"#40342e");
-
-  // 이름표
-  label(name,x,y-30,9,"#fff5d9");
-
-  if(isPlayer) {
-    rect(x-14,y-42,28,9,"#f0dfb7");
-    label("버섯단",x,y-35,7,"#302b21");
-  }
+ // 반짝이는 물
+ const sparkle=Math.sin(time/300)*3;
+ box(x-48,y-22+sparkle,9,4,"#eff4d5");
+ box(x+39,y+19-sparkle,8,4,"#eff4d5");
 }
 
-function dog(x,y) {
+function person(x,y,type,name){
+ // 그림자
+ box(x-13,y+18,26,6,"#20332c");
 
-  rect(x-12,y,25,12,"#b58c5f");
-  rect(x+8,y-8,13,12,"#b58c5f");
-  rect(x+14,y-12,5,8,"#574638");
+ // 다리
+ box(x-10,y+8,8,13,"#332b30");
+ box(x+3,y+8,8,13,"#332b30");
 
-  rect(x-9,y+10,5,8,"#574638");
-  rect(x+6,y+10,5,8,"#574638");
+ if(type==="player"){
+  // 버섯단 아바타
+  box(x-12,y-12,24,24,"#a85d70");
+  box(x-10,y-30,20,20,"#e7c5a9");
+  box(x-15,y-35,30,8,"#392e36");
+  box(x-19,y-42,38,12,"#b84e72");
+  box(x-12,y-49,24,9,"#e39ab2");
+  box(x-5,y-26,3,3,"#30262a");
+  box(x+4,y-26,3,3,"#30262a");
+  box(x-3,y-19,7,2,"#a66a6b");
+ }else{
+  // 마을 캐릭터
+  box(x-12,y-12,24,24,type);
+  box(x-10,y-30,20,20,"#dcb899");
+  box(x-13,y-35,26,8,"#29252d");
+  box(x-5,y-26,3,3,"#25222b");
+  box(x+4,y-26,3,3,"#25222b");
+ }
 
-  label("깜둥이",x,y-18,9,"#fff4d7");
+ label(name,x,y-56,11,"#fff0df");
 }
 
-function drawWorld() {
-
-  const camX = Math.max(0,Math.min(W-360,player.x-180));
-  const camY = Math.max(0,Math.min(H-640,player.y-320));
-
-  ctx.clearRect(0,0,360,640);
-
-  ctx.save();
-  ctx.translate(-camX,-camY);
-
-  grass();
-
-  for(let x=45;x<900;x+=130) {
-    tree(x,90);
-    tree(x,1190);
-  }
-
-  tree(70,300);
-  tree(830,300);
-  tree(70,850);
-  tree(830,850);
-
-  buildings.forEach(building);
-
-  fountain();
-
-  character(390,720,"#333333","짱유");
-  character(510,720,"#252525","제이플로우");
-
-  character(340,820,"#c95b5b","버섯단");
-  character(560,820,"#e5c99a","버섯단");
-
-  dog(700,1150);
-
-  character(player.x,player.y,"#8c526a","버섯단",true);
-
-  ctx.restore();
-
-  nearby = buildings.find(b => {
-
-    const dx = player.x-(b.x+b.w/2);
-    const dy = player.y-(b.y+b.h);
-
-    return Math.sqrt(dx*dx+dy*dy)<105;
-
-  }) || null;
+function dog(x,y){
+ // 깜둥이
+ box(x-17,y,34,17,"#453b38");
+ box(x+10,y-12,17,18,"#453b38");
+ box(x+19,y-17,6,9,"#29252a");
+ box(x-13,y+14,7,12,"#30272b");
+ box(x+7,y+14,7,12,"#30272b");
+ box(x+23,y-6,3,3,"#f3d9a5");
+ label("깜둥이",x,y-27,11,"#fff0df");
 }
 
-function move() {
+function drawWorld(time){
+ ctx.clearRect(0,0,480,854);
 
-  let dx=joyX;
-  let dy=joyY;
+ const camX=Math.max(0,Math.min(W-480,player.x-240));
+ const camY=Math.max(0,Math.min(H-854,player.y-427));
 
-  if(keys.ArrowLeft) dx--;
-  if(keys.ArrowRight) dx++;
-  if(keys.ArrowUp) dy--;
-  if(keys.ArrowDown) dy++;
+ ctx.save();
+ ctx.translate(-camX,-camY);
 
-  const len=Math.hypot(dx,dy);
+ ground();
 
-  if(len>0) {
-    dx/=len;
-    dy/=len;
-  }
+ // 벚꽃나무
+ for(let x=45;x<960;x+=145){
+  cherryTree(x,100);
+  cherryTree(x,1770);
+ }
+ cherryTree(55,570);
+ cherryTree(900,570);
+ cherryTree(55,1000);
+ cherryTree(900,1000);
 
-  const nx=player.x+dx*player.speed;
-  const ny=player.y+dy*player.speed;
+ // 가로등
+ lantern(385,660);
+ lantern(575,660);
+ lantern(385,1010);
+ lantern(575,1010);
 
-  if(nx>25 && nx<W-25) player.x=nx;
-  if(ny>40 && ny<H-25) player.y=ny;
+ // 건물
+ buildings.forEach(building);
+
+ // 광장
+ fountain(time);
+
+ // 멤버 캐릭터 임시 배치
+ person(420,750,"#343039","짱유");
+ person(545,750,"#26262e","제이플로우");
+
+ // 버섯단 주민
+ person(340,930,"#a95d77","버섯단");
+ person(610,940,"#b38c64","버섯단");
+
+ // 깜둥이
+ dog(760,1620);
+
+ // 플레이어
+ person(player.x,player.y,"player","버섯단");
+
+ ctx.restore();
+
+ nearby=buildings.find(b=>{
+  const dx=player.x-(b.x+b.w/2);
+  const dy=player.y-(b.y+b.h+15);
+  return Math.hypot(dx,dy)<110;
+ })||null;
+
+ document.getElementById("hint").style.display=
+  nearby?"block":"none";
 }
 
-function loop() {
+function move(){
+ let dx=joyX,dy=joyY;
 
-  move();
-  drawWorld();
+ if(keys.ArrowLeft||keys.a)dx--;
+ if(keys.ArrowRight||keys.d)dx++;
+ if(keys.ArrowUp||keys.w)dy--;
+ if(keys.ArrowDown||keys.s)dy++;
 
-  requestAnimationFrame(loop);
+ const len=Math.hypot(dx,dy);
+ if(len>0){dx/=len;dy/=len;}
+
+ const nx=player.x+dx*player.speed;
+ const ny=player.y+dy*player.speed;
+
+ const blocked=buildings.some(b=>
+  nx>b.x-15&&nx<b.x+b.w+15&&
+  ny>b.y&&ny<b.y+b.h+5
+ );
+
+ if(!blocked){
+  player.x=Math.max(25,Math.min(W-25,nx));
+  player.y=Math.max(30,Math.min(H-30,ny));
+ }
 }
 
-function toast(message) {
-
-  const box=document.getElementById("toast");
-
-  box.innerText=message;
-  box.style.display="block";
-
-  clearTimeout(window.toastTimer);
-
-  window.toastTimer=setTimeout(()=>{
-    box.style.display="none";
-  },2200);
+function toast(message){
+ const t=document.getElementById("toast");
+ t.innerText=message;
+ t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",2300);
 }
 
-// 건물 입장
 document.getElementById("action").onclick=()=>{
-
-  if(nearby) {
-    toast(nearby.name+" 공간은 준비 중이에요!");
-  } else {
-    toast("건물 가까이 이동해 보세요!");
-  }
-
+ if(nearby){
+  toast("🍄 "+nearby.name+" · 공간 준비 중!");
+ }else{
+  toast("건물 가까이 이동해 보세요!");
+ }
 };
 
-// 키보드
-window.addEventListener("keydown",e=>{
-  keys[e.key]=true;
-});
+window.addEventListener("keydown",e=>keys[e.key]=true);
+window.addEventListener("keyup",e=>keys[e.key]=false);
 
-window.addEventListener("keyup",e=>{
-  keys[e.key]=false;
-});
-
-// 터치 조이스틱
 const joy=document.getElementById("joystick");
 const stick=document.getElementById("stick");
 
-function joyMove(e) {
+function joyMove(e){
+ const r=joy.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ const len=Math.hypot(dx,dy);
+ const max=32;
 
-  const r=joy.getBoundingClientRect();
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
 
-  let dx=e.clientX-(r.left+r.width/2);
-  let dy=e.clientY-(r.top+r.height/2);
+ stick.style.left=(32+dx)+"px";
+ stick.style.top=(32+dy)+"px";
 
-  const len=Math.hypot(dx,dy);
-  const max=32;
+ joyX=dx/max;
+ joyY=dy/max;
+}
 
-  if(len>max) {
-    dx=dx/len*max;
-    dy=dy/len*max;
-  }
-
-  stick.style.left=(32+dx)+"px";
-  stick.style.top=(32+dy)+"px";
-
-  joyX=dx/max;
-  joyY=dy/max;
+function joyEnd(){
+ joyX=0;joyY=0;
+ stick.style.left="32px";
+ stick.style.top="32px";
 }
 
 joy.addEventListener("pointerdown",e=>{
-  joy.setPointerCapture(e.pointerId);
-  joyMove(e);
+ joy.setPointerCapture(e.pointerId);
+ joyMove(e);
 });
-
 joy.addEventListener("pointermove",e=>{
-  if(e.buttons) joyMove(e);
+ if(e.buttons)joyMove(e);
 });
-
-function joyEnd() {
-  joyX=0;
-  joyY=0;
-  stick.style.left="32px";
-  stick.style.top="32px";
-}
-
 joy.addEventListener("pointerup",joyEnd);
 joy.addEventListener("pointercancel",joyEnd);
 
-loop();
+function loop(time){
+ move();
+ drawWorld(time);
+ requestAnimationFrame(loop);
+}
 
+loop(0);
 </script>
 </body>
-</html>
+  </html>
