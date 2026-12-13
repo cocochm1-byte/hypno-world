@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+
+<title>HYPNO WORLD</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #151915;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+#game {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 430px;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  background: #648b5d;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+#header {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  height: 62px;
+  background: #191d19ee;
+  border: 2px solid #c7b88d;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  gap: 12px;
+  color: white;
+  z-index: 5;
+}
+
+#logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  background: white;
+  border-radius: 50%;
+}
+
+#title {
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+#subtitle {
+  font-size: 10px;
+  color: #d7c69c;
+  margin-top: 5px;
+}
+
+#mapname {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222d22e8;
+  border: 1px solid #c7b88d;
+  color: #fff0ca;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+#joystick {
+  position: absolute;
+  bottom: 35px;
+  left: 25px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #222a2380;
+  border: 2px solid #e6d6a880;
+  z-index: 5;
+  touch-action: none;
+}
+
+#stick {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  background: #e7d6a8;
+  border: 3px solid #85764d;
+  border-radius: 50%;
+  left: 32px;
+  top: 32px;
+}
+
+#action {
+  position: absolute;
+  bottom: 55px;
+  right: 25px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #d7bd82;
+  border: 4px solid #75613d;
+  color: #30291e;
+  font-weight: bold;
+  z-index: 5;
+}
+
+#toast {
+  position: absolute;
+  top: 160px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #191d19ed;
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  display: none;
+  z-index: 6;
+  white-space: nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<canvas id="world" width="360" height="640"></canvas>
+
+<div id="header">
+  <img id="logo" src="logo.png" alt="HYPNO WORLD">
+  <div>
+    <div id="title">HYPNO WORLD</div>
+    <div id="subtitle">버섯단의 세계</div>
+  </div>
+</div>
+
+<div id="mapname">🍄 버섯단 광장</div>
+
+<div id="toast"></div>
+
+<div id="joystick">
+  <div id="stick"></div>
+</div>
+
+<button id="action">입장</button>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("world");
+const ctx = canvas.getContext("2d");
+
+const W = 900;
+const H = 1300;
+
+const player = {
+  x: 450,
+  y: 760,
+  speed: 2.8
+};
+
+let keys = {};
+let joyX = 0;
+let joyY = 0;
+let nearby = null;
+
+const buildings = [
+
+{
+  x:350, y:150, w:200, h:140,
+  name:"HYPNOSIS THERAPY",
+  sub:"LIVE HOUSE",
+  color:"#70475e"
+},
+
+{
+  x:100, y:450, w:190, h:135,
+  name:"HYPNO FITNESS",
+  sub:"CLUB",
+  color:"#466b5c"
+},
+
+{
+  x:610, y:450, w:190, h:135,
+  name:"JFLOW",
+  sub:"DJ STUDIO",
+  color:"#514c78"
+},
+
+{
+  x:100, y:970, w:190, h:135,
+  name:"버섯단",
+  sub:"GOODS SHOP",
+  color:"#a35b50"
+},
+
+{
+  x:610, y:970, w:190, h:135,
+  name:"깜둥이",
+  sub:"PLAYGROUND",
+  color:"#98794e"
+}
+
+];
+
+function rect(x,y,w,h,color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x,y,w,h);
+}
+
+function label(text,x,y,size,color) {
+  ctx.font = `bold ${size}px monospace`;
+  ctx.textAlign = "center";
+  ctx.fillStyle = color;
+  ctx.fillText(text,x,y);
+}
+
+function grass() {
+
+  rect(0,0,W,H,"#668b5c");
+
+  for(let y=0;y<H;y+=32) {
+    for(let x=0;x<W;x+=32) {
+      if((x+y)%64===0) {
+        rect(x+8,y+8,3,3,"#86a66d");
+      }
+    }
+  }
+
+  // 마을 산책길
+  rect(390,100,110,1100,"#bca77d");
+  rect(100,700,700,105,"#bca77d");
+
+  rect(300,260,100,440,"#bca77d");
+  rect(500,260,100,440,"#bca77d");
+}
+
+function tree(x,y) {
+
+  rect(x-10,y,20,30,"#77503b");
+
+  rect(x-24,y-35,48,38,"#315c3d");
+  rect(x-17,y-48,34,22,"#47794b");
+  rect(x-8,y-56,16,13,"#78a265");
+
+}
+
+function building(b) {
+
+  let x=b.x;
+  let y=b.y;
+  let w=b.w;
+  let h=b.h;
+
+  // 그림자
+  rect(x+8,y+12,w,h,"#40543b");
+
+  // 벽
+  rect(x,y+35,w,h-35,"#e2d1a8");
+  rect(x+8,y+43,w-16,h-50,b.color);
+
+  // 지붕
+  rect(x-8,y+22,w+16,25,"#302d35");
+  rect(x+5,y+5,w-10,20,b.color);
+
+  // 창문
+  for(let i=0;i<3;i++) {
+    rect(x+20+i*60,y+60,32,30,"#9fc8c3");
+    rect(x+33+i*60,y+60,5,30,"#e8d8ac");
+  }
+
+  // 입구
+  rect(x+w/2-19,y+h-42,38,42,"#493c37");
+
+  // 간판
+  rect(x+10,y+43,w-20,25,"#292c27");
+
+  label(b.name,x+w/2,y+54,10,"#fff1cb");
+  label(b.sub,x+w/2,y+64,7,"#d7c49c");
+}
+
+function fountain() {
+
+  let x=450;
+  let y=750;
+
+  rect(x-48,y-32,96,64,"#819b91");
+  rect(x-39,y-24,78,48,"#65a5a8");
+  rect(x-28,y-15,56,30,"#a4d4d1");
+
+  rect(x-4,y-39,8,17,"#d9eee0");
+
+  label("🍄",x,y+8,20,"#fff");
+
+}
+
+function character(x,y,color,name,isPlayer=false) {
+
+  // 그림자
+  rect(x-10,y+15,20,5,"#344c38");
+
+  // 몸
+  rect(x-8,y-1,16,18,color);
+
+  // 얼굴
+  rect(x-8,y-16,16,15,"#e8c49f");
+
+  // 머리
+  rect(x-10,y-20,20,8,"#282322");
+
+  // 눈
+  rect(x-4,y-10,2,2,"#282322");
+  rect(x+3,y-10,2,2,"#282322");
+
+  // 다리
+  rect(x-7,y+16,5,6,"#40342e");
+  rect(x+3,y+16,5,6,"#40342e");
+
+  // 이름표
+  label(name,x,y-30,9,"#fff5d9");
+
+  if(isPlayer) {
+    rect(x-14,y-42,28,9,"#f0dfb7");
+    label("버섯단",x,y-35,7,"#302b21");
+  }
+}
+
+function dog(x,y) {
+
+  rect(x-12,y,25,12,"#b58c5f");
+  rect(x+8,y-8,13,12,"#b58c5f");
+  rect(x+14,y-12,5,8,"#574638");
+
+  rect(x-9,y+10,5,8,"#574638");
+  rect(x+6,y+10,5,8,"#574638");
+
+  label("깜둥이",x,y-18,9,"#fff4d7");
+}
+
+function drawWorld() {
+
+  const camX = Math.max(0,Math.min(W-360,player.x-180));
+  const camY = Math.max(0,Math.min(H-640,player.y-320));
+
+  ctx.clearRect(0,0,360,640);
+
+  ctx.save();
+  ctx.translate(-camX,-camY);
+
+  grass();
+
+  for(let x=45;x<900;x+=130) {
+    tree(x,90);
+    tree(x,1190);
+  }
+
+  tree(70,300);
+  tree(830,300);
+  tree(70,850);
+  tree(830,850);
+
+  buildings.forEach(building);
+
+  fountain();
+
+  character(390,720,"#333333","짱유");
+  character(510,720,"#252525","제이플로우");
+
+  character(340,820,"#c95b5b","버섯단");
+  character(560,820,"#e5c99a","버섯단");
+
+  dog(700,1150);
+
+  character(player.x,player.y,"#8c526a","버섯단",true);
+
+  ctx.restore();
+
+  nearby = buildings.find(b => {
+
+    const dx = player.x-(b.x+b.w/2);
+    const dy = player.y-(b.y+b.h);
+
+    return Math.sqrt(dx*dx+dy*dy)<105;
+
+  }) || null;
+}
+
+function move() {
+
+  let dx=joyX;
+  let dy=joyY;
+
+  if(keys.ArrowLeft) dx--;
+  if(keys.ArrowRight) dx++;
+  if(keys.ArrowUp) dy--;
+  if(keys.ArrowDown) dy++;
+
+  const len=Math.hypot(dx,dy);
+
+  if(len>0) {
+    dx/=len;
+    dy/=len;
+  }
+
+  const nx=player.x+dx*player.speed;
+  const ny=player.y+dy*player.speed;
+
+  if(nx>25 && nx<W-25) player.x=nx;
+  if(ny>40 && ny<H-25) player.y=ny;
+}
+
+function loop() {
+
+  move();
+  drawWorld();
+
+  requestAnimationFrame(loop);
+}
+
+function toast(message) {
+
+  const box=document.getElementById("toast");
+
+  box.innerText=message;
+  box.style.display="block";
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer=setTimeout(()=>{
+    box.style.display="none";
+  },2200);
+}
+
+// 건물 입장
+document.getElementById("action").onclick=()=>{
+
+  if(nearby) {
+    toast(nearby.name+" 공간은 준비 중이에요!");
+  } else {
+    toast("건물 가까이 이동해 보세요!");
+  }
+
+};
+
+// 키보드
+window.addEventListener("keydown",e=>{
+  keys[e.key]=true;
+});
+
+window.addEventListener("keyup",e=>{
+  keys[e.key]=false;
+});
+
+// 터치 조이스틱
+const joy=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+function joyMove(e) {
+
+  const r=joy.getBoundingClientRect();
+
+  let dx=e.clientX-(r.left+r.width/2);
+  let dy=e.clientY-(r.top+r.height/2);
+
+  const len=Math.hypot(dx,dy);
+  const max=32;
+
+  if(len>max) {
+    dx=dx/len*max;
+    dy=dy/len*max;
+  }
+
+  stick.style.left=(32+dx)+"px";
+  stick.style.top=(32+dy)+"px";
+
+  joyX=dx/max;
+  joyY=dy/max;
+}
+
+joy.addEventListener("pointerdown",e=>{
+  joy.setPointerCapture(e.pointerId);
+  joyMove(e);
+});
+
+joy.addEventListener("pointermove",e=>{
+  if(e.buttons) joyMove(e);
+});
+
+function joyEnd() {
+  joyX=0;
+  joyY=0;
+  stick.style.left="32px";
+  stick.style.top="32px";
+}
+
+joy.addEventListener("pointerup",joyEnd);
+joy.addEventListener("pointercancel",joyEnd);
+
+loop();
+
+</script>
+</body>
+</html>
